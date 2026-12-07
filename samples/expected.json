@@ -1,0 +1,46 @@
+{
+  "inv_01_clean_acme.pdf": {
+    "vendor_name": "Acme Industrial Supplies Pvt Ltd",
+    "invoice_date": "2026-11-12",
+    "total_amount": 59000.0,
+    "tax_amount": 9000.0,
+    "status": "PROCESSED",
+    "reasons": []
+  },
+  "inv_02_messy_two_column_shree.pdf": {
+    "vendor_name": "Shree Ganesh Traders",
+    "invoice_date": "2026-11-05",
+    "total_amount": 106200.0,
+    "tax_amount": 16200.0,
+    "status": "PROCESSED",
+    "reasons": []
+  },
+  "inv_03_scanned_brightedge.png": {
+    "vendor_name": "BrightEdge Office Solutions Inc.",
+    "invoice_date": "2026-11-18",
+    "total_amount": 2592.0,
+    "tax_amount": 192.0,
+    "status": "PROCESSED",
+    "reasons": []
+  },
+  "inv_04_missing_total_kumar.pdf": {
+    "vendor_name": "Kumar & Sons Stationers",
+    "invoice_date": "2026-10-21",
+    "total_amount": null,
+    "tax_amount": 1488.0,
+    "status": "NEEDS_HUMAN_REVIEW",
+    "reasons": [
+      "TOTAL_MISSING"
+    ]
+  },
+  "inv_05_future_date_zenith.pdf": {
+    "vendor_name": "Zenith Packaging Industries Pvt Ltd",
+    "invoice_date": "2031-03-15",
+    "total_amount": 23600.0,
+    "tax_amount": 3600.0,
+    "status": "NEEDS_HUMAN_REVIEW",
+    "reasons": [
+      "DATE_IN_FUTURE"
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+== 1. Upload five invoices to POST /invoices ==
+inv_01_clean_acme.pdf                PROCESSED           Acme Industrial Supplies Pvt Ltd       2026-11-12 total=59000.0 tax=9000.0 reason=-
+inv_02_messy_two_column_shree.pdf    PROCESSED           Shree Ganesh Traders                   2026-11-05 total=106200.0 tax=16200.0 reason=-
+inv_03_scanned_brightedge.png        PROCESSED           BrightEdge Office Solutions Inc.       2026-11-18 total=2592.0 tax=192.0 reason=-
+inv_04_missing_total_kumar.pdf       NEEDS_HUMAN_REVIEW  Kumar & Sons Stationers                2026-10-21 total=None tax=1488.0 reason=TOTAL_MISSING
+inv_05_future_date_zenith.pdf        NEEDS_HUMAN_REVIEW  Zenith Packaging Industries Pvt Ltd    2031-03-15 total=23600.0 tax=3600.0 reason=DATE_IN_FUTURE
+
+== 2. What staff see: GET /review-queue ==
+#4 inv_04_missing_total_kumar.pdf: TOTAL_MISSING -> Open the PDF, find the grand total, type it in.
+#5 inv_05_future_date_zenith.pdf: DATE_IN_FUTURE -> Check the printed date. Usually a typo in the year or day/month swapped.
+
+== 3. Staff fix the missing total: POST /invoices/{id}/resolve ==
+200 RESOLVED
+future date typed again -> 422 DATE_IN_FUTURE (stays in the queue)
+
+== 4. SQL proof ==
+invoice_id | file_name                         | status             | vendor_name                         | invoice_date | total    | tax     | extraction_method
+-----------+-----------------------------------+--------------------+-------------------------------------+--------------+----------+---------+------------------
+1          | inv_01_clean_acme.pdf             | PROCESSED          | Acme Industrial Supplies Pvt Ltd    | 2026-11-12   | 59000.0  | 9000.0  | pdf_text         
+2          | inv_02_messy_two_column_shree.pdf | PROCESSED          | Shree Ganesh Traders                | 2026-11-05   | 106200.0 | 16200.0 | pdf_text         
+3          | inv_03_scanned_brightedge.png     | PROCESSED          | BrightEdge Office Solutions Inc.    | 2026-11-18   | 2592.0   | 192.0   | ocr              
+4          | inv_04_missing_total_kumar.pdf    | RESOLVED           | Kumar & Sons Stationers             | 2026-10-21   | 13888.0  | 1488.0  | pdf_text         
+5          | inv_05_future_date_zenith.pdf     | NEEDS_HUMAN_REVIEW | Zenith Packaging Industries Pvt Ltd | 2031-03-15   | 23600.0  | 3600.0  | pdf_text          
+
+status             | invoices
+-------------------+---------
+NEEDS_HUMAN_REVIEW | 1       
+PROCESSED          | 3       
+RESOLVED           | 1       
+TOTAL              | 5        
+
+file_name                      | reason_code    | detail                                               | state                    
+-------------------------------+----------------+------------------------------------------------------+--------------------------
+inv_04_missing_total_kumar.pdf | TOTAL_MISSING  | Total amount could not be read.                      | 2026-12-07T10:04:16+00:00
+inv_05_future_date_zenith.pdf  | DATE_IN_FUTURE | Invoice date 2031-03-15 is after today (2026-12-07). | OPEN                      
+
+invoice_id | file_name                     | reason_code    | what_to_do                                                              
+-----------+-------------------------------+----------------+-------------------------------------------------------------------------
+5          | inv_05_future_date_zenith.pdf | DATE_IN_FUTURE | Check the printed date. Usually a typo in the year or day/month swapped. 
+
